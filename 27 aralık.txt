@@ -1,0 +1,96 @@
+GÜNLÜK SÜT ORTALAMASININ ALTINDA SÜT SATANLAR(SÜT LT COUNT)
+---------------------------------------------------------------------
+
+ortalama hesaplama:
+SELECT        SUM(sut_lt) / COUNT(sut_lt) AS ortalama
+FROM            alinan_sut
+
+select avg(sut_lt) from alinan_süt  ==> sum ve count kullanmazsak
+
+
+SELECT        *
+FROM            alinan_sut
+WHERE (sut_lt<SELECT        SUM(sut_lt) / COUNT(sut_lt) AS ortalama
+                             FROM            alinan_sut)
+
+
+
+
+///////////////////////////////////////////////////////////////////////////
+
+MÜŞTERİ KODU 229 OLANLARI LİSTELE
+-----------------------------------------
+SELECT        sut_id, musteri_kodu, sut_fiyat, sut_lt, sut_tutar, tarih
+FROM            alinan_sut
+WHERE        (musteri_kodu = 229)
+
+
+SELECT        musteri_kodu, SUM(sut_lt) AS expr1
+FROM            alinan_sut
+WHERE        (musteri_kodu = 229)
+GROUP BY musteri_kodu
+
+//////////////////////////////////////////////////////////////////////////
+
+TÜM SATIRLARIN ORTALAMASI(MÜŞTERİ KODLARININ ORTALAMASINU BULUP ORTALAMALARIN DA ORTALAMASINI AL)
+TOPLAM DÜT LİTRELERİNİN ORTALAMASI
+-------------------------------------------------------------------------------------------------
+SELECT        AVG(ali) AS Expr1   --AVG(sum(sut_lt))
+FROM            (SELECT        musteri_kodu, SUM(sut_lt) AS ali  --AS ali yazmadan
+                          FROM            alinan_sut
+                          GROUP BY musteri_kodu) 
+
+
+////////////////////////////////////////////////////////////////////////////////////
+
+SELECT        musteri_kodu,sut_tutar,urun_tutar
+FROM          alinan_sut
+ INNER JOIN    verilen_urun 
+ON alinan_sut.musteri_kodu = verilen_urun.musteri_kodu
+
+
+
+//////////////////////////////////////////////////////////////////////////////////
+
+
+
+
+SELECT        alinan_sut.musteri_kodu, SUM(alinan_sut.sut_tutar) AS Expr1, SUM(verilen_urun.urun_tutar) AS Expr2
+FROM            alinan_sut INNER JOIN
+                         verilen_urun ON alinan_sut.musteri_kodu = verilen_urun.musteri_kodu
+GROUP BY alinan_sut.musteri_kodu
+ORDER BY alinan_sut.musteri_kodu DESC
+
+
+
+////////////////////////////////////////////////////////////////////////////////////
+
+
+asit tutarlılık konstantınsi,durability,
+/////////////////////////////////////////////////////////////////////////////////
+iki tarih arasındaki toplam süt tutarına göre ne kadar ödeyeceğimiz
+-----------------------------------------------------------------------
+
+create procedure aylıkSutHesabi
+@time1 datetime,
+@time2 datetime
+AS
+BEGIN
+
+select sum(sut_tutar)
+from  alinan_sut
+where (tarih between @time1 and @time2)
+END;
+
+
+==> KODU ÇALIŞTIRMAK İÇİN
+
+exec aylıkSutHesabi @time1='2014-11-01' , @time2='2014-12-01' 
+
+
+
+////////////////////////////////////////////////////////////////////////////////////
+
+
+
+
